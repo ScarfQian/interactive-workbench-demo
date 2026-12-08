@@ -1,0 +1,15 @@
+/* 工作台和文档页共用的默认主题。服务端可在此样式末尾追加 manifest 配色。 */
+:root {
+  --accent: #4167B1;
+  --accent-ink: #315493;
+  --accent-light: #DEF0F9;
+  --accent-faint: #F4F9FC;
+  --ink: #1B1F23;
+  --muted: #66717C;
+  --line: #E5E9EE;
+  --ground: #fff;
+  --paper: #fff;
+  --danger: #B42911;
+  --radius: 6px;
+  --on-accent: #fff;
+}

@@ -1,1 +1,135 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>科研工作台在线演示</title><h1>科研工作台在线演示</h1><p>演示正在部署。</p></html>
+<!doctype html>
+<html lang="zh-CN" data-view="home" data-home-header="plain">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>个人工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./theme.css">
+  <link rel="stylesheet" href="./shell.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./student-cards.css">
+  <script defer src="./demo-config.js"></script>
+  <script defer src="./demo.js"></script>
+  <script defer src="./core.js"></script>
+  <script defer src="./navigation.js"></script>
+  <script defer src="./student-cards.js"></script>
+  <script defer src="./editor.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主要内容</a>
+  <div class="wb-shell shell" data-workbench-shell>
+    <aside class="wb-sidebar sidebar" data-wb-part="sidebar" aria-label="栏目与文档">
+      <a class="wb-brand brand" href="#home">
+        <span class="wb-brand-mark" aria-hidden="true"></span>
+        <strong class="wb-brand-name" id="site-title">个人工作台</strong>
+        <small class="wb-brand-person" id="brand-person" hidden></small>
+      </a>
+      <input class="wb-menu-toggle" type="checkbox" id="nav-toggle" aria-controls="workbench-menu">
+      <label class="wb-menu-label" for="nav-toggle">栏目导航</label>
+      <div class="wb-menu-content" id="workbench-menu">
+        <nav class="wb-nav" id="role-nav-block" aria-label="工作台导航">
+          <h2 class="wb-nav-label">工作栏目</h2>
+          <ul class="wb-nav-tree role-nav" id="role-nav">
+            <li data-nav-id="home"><a class="wb-nav-link" href="#home" id="home-link" aria-current="page">个人主页</a></li>
+            <li data-nav-id="personal"><a class="wb-nav-link" href="#personal" id="personal-link">个人事务</a></li>
+          </ul>
+        </nav>
+        <nav class="wb-nav wb-doc-nav doc-nav" aria-label="项目文档">
+          <h2 class="wb-nav-label">文档与日志</h2>
+          <a href="/documents">文档目录</a><a href="/log">更新日志</a><a href="/changes">业务变更</a><a href="/sources">资料出处</a><a href="/guide">使用说明</a><a href="/maintenance">维护约定</a>
+        </nav>
+        <p class="wb-version" id="version"></p>
+      </div>
+    </aside>
+    <div class="wb-workspace">
+      <header class="wb-topbar topbar" data-wb-part="topbar">
+        <nav class="wb-crumbs" aria-label="面包屑"><a href="#home">工作台</a><span id="crumb-page" aria-current="page">个人主页</span></nav>
+        <div class="wb-topbar-meta">
+          <span class="wb-date dateline"><time id="local-day"></time><span id="weekday"></span></span>
+          <span class="wb-state" id="read-state" role="status">尚未读取</span>
+        </div>
+      </header>
+    <main class="wb-main" id="main" tabindex="-1">
+      <header class="page-head">
+        <div class="head-copy">
+          <h1 id="page-title">你好</h1>
+          <p class="profile" id="profile" hidden></p>
+          <a class="guide-link" id="role-guide" hidden>栏目说明</a>
+          <a class="guide-link" id="shared-library" hidden>共享资产库</a>
+        </div>
+        <div class="page-actions">
+          <button class="text-action" type="button" id="refresh">刷新数据</button>
+          <button class="primary" type="button" id="create" disabled>新增记录</button>
+        </div>
+      </header>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <div id="load-error" class="error-note" role="alert" hidden></div>
+      <div id="undo-area" aria-label="已删除记录"></div>
+      <section id="filters" class="filters" aria-label="筛选工作记录" hidden>
+        <div id="scope-field" class="field">
+          <label for="scope">业务身份</label><select id="scope"></select>
+        </div>
+        <div class="field search-field" role="search">
+          <label for="search">搜索记录</label>
+          <div class="search-box"><input id="search" type="search" placeholder="标题、分类、日期等" autocomplete="off"><button class="text-action" type="button" id="clear-search" disabled>清除搜索</button></div>
+        </div>
+      </section>
+      <div id="content" aria-busy="true"></div>
+      <noscript><p class="empty">请启用 JavaScript 后重新打开工作台。</p></noscript>
+    </main>
+    </div>
+  </div>
+
+  <datalist id="student-risks"><option value="正常"></option><option value="关注"></option><option value="预警"></option></datalist>
+  <dialog id="column-picker" aria-labelledby="column-picker-title">
+    <form id="column-form">
+      <header class="dialog-head"><h2 id="column-picker-title">选择录入栏目</h2></header>
+      <div class="dialog-body field">
+        <label for="column-target">所属栏目</label><select id="column-target" required></select>
+      </div>
+      <footer class="dialog-actions"><button type="button" id="cancel-column">取消</button><button type="submit" class="primary" id="choose-column" disabled>继续新增</button></footer>
+    </form>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="record-form">
+      <header class="dialog-head"><h2 id="editor-title">新增记录</h2><button type="button" id="close-editor" aria-label="关闭记录窗口">关闭</button></header>
+      <div class="dialog-body">
+        <p id="editor-info" class="muted"></p>
+        <fieldset id="record-controls">
+          <div class="form-grid">
+            <div class="field full kind-field"><label for="record-kind">记录类型</label><select id="record-kind"></select></div>
+            <div class="field"><label for="record-role">所属身份</label><select id="record-role"></select></div>
+            <div class="field" id="topic-field" hidden></div>
+            <div class="field full"><label id="title-label" for="record-title">标题</label><input id="record-title" name="title" required></div>
+            <div class="field"><label id="date-label" for="record-date">日期</label><input type="date" id="record-date" name="date"></div>
+            <div class="field" id="status-field"><label for="record-status">状态</label><input id="record-status" name="status"></div>
+            <div class="field full" id="next-field"><label for="record-next">下一步</label><input id="record-next" name="next"></div>
+            <div class="check-field full" id="focus-field"><label for="record-focus"><input type="checkbox" id="record-focus"> 本周重点</label><span id="focus-week" class="muted"></span></div>
+          </div>
+          <div class="form-grid" id="extra-fields"></div>
+          <div class="student-avatar-field" id="student-avatar-field" hidden>
+            <div class="field"><label for="student-avatar-upload">Avatar</label>
+              <input type="file" id="student-avatar-upload" accept="image/png,image/jpeg,image/webp">
+            </div>
+            <label class="student-avatar-reset" id="student-avatar-reset" hidden>
+              <input type="checkbox" id="student-avatar-remove"> 移除图片，使用姓名字标
+            </label>
+          </div>
+          <div class="field body-field"><label id="body-label" for="record-body">详细内容</label><textarea id="record-body" name="body" rows="5"></textarea></div>
+          <details id="source-fields"><summary>来源信息</summary><div class="form-grid" id="source-inputs"></div></details>
+        </fieldset>
+        <p id="editor-error" class="error-note" role="alert" hidden></p>
+        <button type="button" id="latest" hidden>载入最新版本</button>
+      </div>
+      <footer class="dialog-actions"><button type="button" class="danger-subtle" id="delete-record" hidden>删除记录</button><button type="button" id="cancel-edit">取消</button><button class="primary" id="save-record" type="submit">保存记录</button></footer>
+    </form>
+  </dialog>
+  <dialog class="confirm-dialog" id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-message">
+    <h2 id="delete-heading">确认删除记录</h2><p id="delete-message"></p>
+    <div class="confirm-actions"><button type="button" id="keep-record" autofocus>取消删除</button><button type="button" class="danger" id="confirm-delete">确认删除</button></div>
+  </dialog>
+</body>
+</html>
